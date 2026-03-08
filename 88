@@ -1,0 +1,101 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function MashaMarch8Site() {
+  const [started, setStarted] = useState(false);
+  const [score, setScore] = useState(0);
+  const [flowers, setFlowers] = useState([]);
+  const [time, setTime] = useState(20);
+
+  useEffect(() => {
+    if (!started) return;
+
+    const spawn = setInterval(() => {
+      setFlowers((f) => [
+        ...f,
+        { id: Math.random(), left: Math.random() * 90 }
+      ]);
+    }, 800);
+
+    return () => clearInterval(spawn);
+  }, [started]);
+
+  useEffect(() => {
+    if (!started) return;
+
+    if (time <= 0) return;
+
+    const t = setTimeout(() => setTime((v) => v - 1), 1000);
+    return () => clearTimeout(t);
+  }, [time, started]);
+
+  const catchFlower = (id) => {
+    setScore((s) => s + 1);
+    setFlowers((f) => f.filter((x) => x.id !== id));
+  };
+
+  const restart = () => {
+    setScore(0);
+    setFlowers([]);
+    setTime(20);
+    setStarted(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-pink-100 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+      {!started && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <h1 className="text-4xl font-bold mb-4">С 8 Марта, тётя Маша! 💐</h1>
+          <p className="max-w-xl mb-6 text-lg">
+            Дорогая тётя Маша! Поздравляю тебя с 8 марта! Желаю много
+            радости, улыбок, здоровья и весеннего настроения! Спасибо за
+            доброту, заботу и тепло. Пусть каждый день приносит счастье!
+          </p>
+          <Button onClick={() => setStarted(true)} className="text-lg">
+            Открыть сюрприз 🎁
+          </Button>
+        </motion.div>
+      )}
+
+      {started && time > 0 && (
+        <Card className="w-full max-w-xl relative">
+          <CardContent className="p-6">
+            <h2 className="text-2xl font-bold mb-2">Собери свои цветы! 🌸</h2>
+            <p className="mb-4">Кликай по падающим цветам.</p>
+
+            <div className="flex justify-between mb-2">
+              <span>Очки: {score}</span>
+              <span>Время: {time}</span>
+            </div>
+
+            <div className="relative h-64 bg-pink-50 rounded-xl overflow-hidden">
+              {flowers.map((flower) => (
+                <motion.div
+                  key={flower.id}
+                  initial={{ y: -40 }}
+                  animate={{ y: 260 }}
+                  transition={{ duration: 3 }}
+                  onClick={() => catchFlower(flower.id)}
+                  className="absolute text-3xl cursor-pointer select-none"
+                  style={{ left: flower.left + "%" }}
+                >
+                  🌸
+                </motion.div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {started && time <= 0 && (
+        <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
+          <h2 className="text-3xl font-bold mb-4">Игра окончена! 🌷</h2>
+          <p className="mb-4">Ты собрал {score} своих цветов!</p>
+          <Button onClick={restart}>Сыграть ещё раз</Button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
